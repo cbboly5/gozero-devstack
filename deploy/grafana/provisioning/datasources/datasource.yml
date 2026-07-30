@@ -1,0 +1,13 @@
+# Grafana 数据源自动配置（provisioning）
+# 启动时自动创建名为 Prometheus 的数据源，指向 compose 内的 prometheus 服务
+# 面板：http://localhost:3000  账号 admin / admin
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true

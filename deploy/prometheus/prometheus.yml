@@ -1,0 +1,52 @@
+# Prometheus 采集配置
+# global.scrape_interval: 默认每 15s 抓一次
+#
+# 抓取目标分两类：
+#   1. compose 内服务：用服务名（如 etcd:2379、mysql:9104）
+#   2. 宿主机上跑的 gozero 服务：用 host.docker.internal:端口
+#      （prometheus 服务已配 extra_hosts: host.docker.internal -> host-gateway）
+#
+# GoZero 服务需在 etc/xxx.yaml 开启 Prometheus：
+#   Prometheus:
+#     Host: 0.0.0.0
+#     Port: 9101
+#     Path: /metrics
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus 自身
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  # ---- GoZero 应用（按需启用，取消注释并改成你的端口）----
+  # 场景 A：gozero 跑在宿主机
+  # - job_name: gozero-api
+  #   metrics_path: /metrics
+  #   static_configs:
+  #     - targets: ["host.docker.internal:9101"]
+  #
+  # 场景 B：gozero 也进了 compose（在下面 services 里加一个服务名 your-api）
+  # - job_name: gozero-api
+  #   metrics_path: /metrics
+  #   static_configs:
+  #     - targets: ["your-api:9101"]
+
+  # ---- 中间件指标（可选）----
+  # etcd 自带 /metrics
+  - job_name: etcd
+    static_configs:
+      - targets: ["etcd:2379"]
+
+  # MySQL 需额外跑 mysqld-exporter（此处仅占位，启用见下方注释）
+  # - job_name: mysql
+  #   static_configs:
+  #     - targets: ["mysql-exporter:9104"]
+
+  # Redis 需额外跑 redis-exporter（此处仅占位，启用见下方注释）
+  # - job_name: redis
+  #   static_configs:
+  #     - targets: ["redis-exporter:9121"]
